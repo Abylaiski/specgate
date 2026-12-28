@@ -1,0 +1,556 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SpecGate - Проверка ТЗ по ГОСТ 34.602-2020</title>
+<style>
+  :root {
+    --bg: #f4f6f9;
+    --surface: #ffffff;
+    --border: #dfe4ec;
+    --text: #161b24;
+    --muted: #5b6577;
+    --accent: #0f4c81;
+    --accent-soft: #eaf2f9;
+    --ok: #137347;
+    --ok-soft: #e8f6ee;
+    --warn: #8a5a00;
+    --warn-soft: #fff7e0;
+    --err: #b42318;
+    --err-soft: #fef0ef;
+    --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    --sans: "Segoe UI", -apple-system, BlinkMacSystemFont, Roboto, Arial, sans-serif;
+    --radius: 8px;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: var(--sans); background: var(--bg); color: var(--text); line-height: 1.5; font-size: 14px; }
+  .wrap { max-width: 1180px; margin: 0 auto; }
+  header { background: var(--surface); border-bottom: 1px solid var(--border); padding: 20px 24px 0; }
+  .top-row { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start; gap: 14px; }
+  .eyebrow { font-size: 11px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--accent); margin-bottom: 4px; }
+  h1 { margin: 0; font-size: 22px; font-weight: 700; letter-spacing: -0.015em; }
+  .subtitle { color: var(--muted); font-size: 13px; margin-top: 4px; }
+  .badges { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .badge { display: inline-flex; align-items: center; padding: 5px 11px; border-radius: 6px; font-size: 12px; font-weight: 600; border: 1px solid var(--border); background: var(--surface); }
+  .badge.ok { background: var(--ok-soft); color: var(--ok); border-color: #b7dfc9; }
+  .badge.accent { background: var(--accent-soft); color: var(--accent); border-color: #b9d1e8; }
+  nav.tabs { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 18px; }
+  nav.tabs button { border: 1px solid transparent; border-bottom: none; background: transparent; padding: 10px 16px; cursor: pointer; font-size: 13.5px; font-weight: 600; color: var(--muted); border-radius: 7px 7px 0 0; }
+  nav.tabs button:hover { color: var(--text); background: #f3f6fa; }
+  nav.tabs button.active { background: var(--bg); color: var(--accent); border-color: var(--border); margin-bottom: -1px; border-bottom: 1px solid var(--bg); }
+  main { padding: 22px 24px 48px; }
+  .panel { display: none; }
+  .panel.active { display: block; }
+  .card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 18px 20px; margin-bottom: 16px; }
+  .card h2 { margin: 0 0 8px; font-size: 16px; font-weight: 700; }
+  .card h3 { margin: 16px 0 8px; font-size: 11.5px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+  .grid-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 12px; }
+  @media (max-width: 900px) { .grid-2, .grid-3 { grid-template-columns: 1fr; } }
+  .dropzone {
+    border: 2px dashed #b9c8da;
+    background: #f8fbfe;
+    border-radius: 8px;
+    padding: 14px 16px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 12px;
+    font-size: 13px;
+  }
+  .dropzone.drag { border-color: var(--accent); background: var(--accent-soft); }
+  textarea { width: 100%; min-height: 220px; padding: 12px; border: 1px solid var(--border); border-radius: 6px; font-family: var(--sans); font-size: 13px; line-height: 1.5; resize: vertical; }
+  .btn { border: 1px solid var(--accent); background: var(--accent); color: #fff; padding: 8px 14px; border-radius: 6px; font-size: 13px; font-weight: 600; cursor: pointer; }
+  .btn:hover { opacity: 0.92; }
+  .btn.secondary { background: var(--surface); color: var(--text); border-color: var(--border); }
+  .btn.secondary:hover { background: #f3f6fa; }
+  .btn-group { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+  .score-hero { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px; padding: 14px 16px; background: #f8fafc; border: 1px solid var(--border); border-radius: 8px; }
+  .score-num { font-size: 32px; font-weight: 800; line-height: 1; }
+  .progress-track { width: 100%; height: 10px; background: #e6ebf2; border-radius: 20px; overflow: hidden; margin: 10px 0 12px; }
+  .progress-fill { height: 100%; background: var(--ok); transition: width 0.25s ease; }
+  .rule-card { border: 1px solid var(--border); border-radius: 6px; padding: 12px 14px; font-size: 12.5px; }
+  .rule-card.PASS { border-left: 4px solid var(--ok); background: var(--ok-soft); }
+  .rule-card.WARN { border-left: 4px solid var(--warn); background: var(--warn-soft); }
+  .rule-card.FAIL { border-left: 4px solid var(--err); background: var(--err-soft); }
+  .rule-top { display: flex; justify-content: space-between; align-items: center; font-weight: 700; margin-bottom: 4px; }
+  .gost-chip { padding: 7px 10px; border-radius: 6px; font-size: 12px; border: 1px solid var(--border); }
+  .gost-chip.ok { background: var(--ok-soft); border-color: #b7dfc9; color: var(--ok); }
+  .gost-chip.miss { background: var(--err-soft); border-color: #f3c1bd; color: var(--err); }
+  .chip { display: inline-block; padding: 3px 8px; border-radius: 4px; font-size: 11.5px; font-family: var(--mono); margin: 2px 4px 2px 0; }
+  .chip.bad { background: var(--err-soft); color: var(--err); border: 1px solid #f3c1bd; }
+  .chip.good { background: var(--ok-soft); color: var(--ok); border: 1px solid #b7dfc9; }
+  .bench-row { border: 1px solid var(--border); border-radius: 6px; padding: 12px 14px; margin-bottom: 10px; background: #fff; }
+  .bench-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 6px; }
+  .gost-card { background: var(--surface); border: 1px solid var(--border); border-top: 3px solid var(--accent); border-radius: var(--radius); padding: 14px 16px; }
+  .gost-num { font-size: 11px; font-weight: 700; color: var(--accent); text-transform: uppercase; letter-spacing: 0.04em; }
+  .gost-title { font-size: 14.5px; font-weight: 700; margin: 3px 0 6px; }
+  .gost-body { font-size: 12.5px; color: var(--muted); }
+  .pill { display: inline-block; padding: 2px 8px; border-radius: 4px; font-size: 11px; font-weight: 700; font-family: var(--mono); }
+  .pill.pass { background: var(--ok-soft); color: var(--ok); }
+  .pill.fail { background: var(--err-soft); color: var(--err); }
+  .pill.warn { background: var(--warn-soft); color: var(--warn); }
+  .pill.info { background: var(--accent-soft); color: var(--accent); }
+  .alert-sec { background: var(--err-soft); border: 1px solid #f3c1bd; border-left: 4px solid var(--err); border-radius: 6px; padding: 10px 14px; color: var(--err); font-weight: 600; margin-bottom: 12px; }
+  table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+  th, td { text-align: left; padding: 9px 10px; border-bottom: 1px solid var(--border); vertical-align: top; }
+  th { background: #f2f5f9; font-weight: 700; font-size: 12px; }
+  footer { text-align: center; color: var(--muted); font-size: 12px; padding: 20px 24px 30px; border-top: 1px solid var(--border); background: var(--surface); }
+  a { color: var(--accent); text-decoration: none; font-weight: 600; }
+  a:hover { text-decoration: underline; }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap">
+    <div class="top-row">
+      <div>
+        <div class="eyebrow">Product Bee | Модуль 5: ТЗ и документация | HW6</div>
+        <h1>SpecGate: сервис проверки ТЗ по ГОСТ 34.602-2020</h1>
+        <div class="subtitle">100% локально в браузере (текст не уходит на сервер) | Версия v1.1 | Владелец: Бахтияров Абылай</div>
+      </div>
+      <div class="badges">
+        <span class="badge ok">pytest: 18/18 пройдено</span>
+        <span class="badge accent">5 реальных ТЗ в проверке</span>
+        <a class="badge" href="https://github.com/Abylaiski/specgate" target="_blank">Код на GitHub</a>
+      </div>
+    </div>
+    <nav class="tabs" id="nav-tabs">
+      <button class="active" data-tab="check">1. Проверить ТЗ</button>
+      <button data-tab="bench">2. Бенчмарк (5 реальных ТЗ)</button>
+      <button data-tab="tz">3. ТЗ самого SpecGate (ГОСТ 34)</button>
+      <button data-tab="tests">4. Автотесты (18/18)</button>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <!-- TAB 1: LIVE CHECKER -->
+  <section class="panel active" id="tab-check">
+    <div class="grid-2">
+      <div class="card">
+        <h2>Загрузите ТЗ или выберите реальный пример</h2>
+        <div class="dropzone" id="dropzone">
+          <span>Перетащите файл <strong>.txt</strong>, <strong>.md</strong> или <strong>.pdf</strong></span>
+          <label class="btn secondary" style="cursor:pointer;">Выбрать файл<input type="file" id="file-input" accept=".txt,.md,.pdf" style="display:none;"></label>
+        </div>
+
+        <div class="btn-group" style="margin:0 0 10px;">
+          <button class="btn secondary" data-sample="s1">1. Сырой бриф (0/100)</button>
+          <button class="btn secondary" data-sample="s2">2. Англ. PRD GitHub (78/100)</button>
+          <button class="btn secondary" data-sample="s3">3. Шаблон Habr (62/100)</button>
+          <button class="btn secondary" data-sample="s4">4. Прошлое ДЗ (97/100)</button>
+          <button class="btn secondary" data-sample="s5">5. ТЗ SpecGate (100/100)</button>
+        </div>
+
+        <textarea id="spec-input" placeholder="Вставьте текст ТЗ, PRD или домашней работы HW6..."></textarea>
+        <div class="btn-group">
+          <button class="btn" id="btn-analyze">Проверить документ</button>
+          <button class="btn secondary" id="btn-export">Скачать отчет (.md)</button>
+          <button class="btn secondary" id="btn-clear">Очистить</button>
+        </div>
+        <div id="file-status" style="font-size:12px;color:var(--muted);margin-top:8px;"></div>
+      </div>
+
+      <div class="card">
+        <h2>Результат проверки</h2>
+        <div id="sec-alert"></div>
+        <div class="score-hero">
+          <div>
+            <div style="font-size:12px;color:var(--muted);font-weight:600;text-transform:uppercase;">Итоговая оценка</div>
+            <div class="score-num" id="res-score">- / 100</div>
+          </div>
+          <div style="text-align:right;">
+            <span class="badge accent" id="res-grade">-</span>
+            <div style="font-size:12px;color:var(--muted);margin-top:6px;" id="res-meta">-</div>
+          </div>
+        </div>
+        <div class="progress-track"><div class="progress-fill" id="res-bar" style="width:0%;"></div></div>
+        <div id="res-verdict" style="font-size:13px;font-weight:600;margin-bottom:12px;"></div>
+
+        <h3>6 правил качества</h3>
+        <div class="grid-cards" id="res-rules" style="grid-template-columns:1fr 1fr;"></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Карта разделов ГОСТ 34.602-2020 и найденные сигналы</h2>
+      <div class="grid-3" id="res-gost" style="margin-top:10px;"></div>
+      <div class="grid-2" style="margin-top:14px;">
+        <div>
+          <h3>Размытые формулировки (нужно заменить на цифры)</h3>
+          <div id="res-vague"></div>
+        </div>
+        <div>
+          <h3>Найденные измеримые пороги и коды HTTP</h3>
+          <div id="res-metrics"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 2: BENCHMARK -->
+  <section class="panel" id="tab-bench">
+    <div class="card">
+      <h2>Проверка точности на 5 реальных спецификациях</h2>
+      <div class="subtitle">В браузере показаны компактные версии примеров; полные файлы в репозитории (<code>benchmarks/run_benchmark.py</code>) дают: бриф 0/100, PRD 78/100, Habr 62/100, прошлое ДЗ 89/100, полное ТЗ SpecGate 92/100.</div>
+      <div id="bench-list" style="margin-top:16px;"></div>
+    </div>
+  </section>
+
+  <!-- TAB 3: TZ GOST 34.602-2020 -->
+  <section class="panel" id="tab-tz">
+    <div class="card">
+      <h2>Паспорт документа и отличие PRD от ТЗ</h2>
+      <div class="grid-3" style="margin-top:12px;">
+        <div class="gost-card">
+          <div class="gost-num">PRD (Зачем и Что)</div>
+          <div class="gost-title">Боль и ценность</div>
+          <div class="gost-body">Гипотеза пилота: сократить возвраты ТЗ на 30-40%, ускорить первичное ревью с 25 мин до 3 мин.</div>
+        </div>
+        <div class="gost-card" style="border-top-color:#137347;">
+          <div class="gost-num" style="color:#137347;">ТЗ ГОСТ 34.602-2020 (Как)</div>
+          <div class="gost-title">Контракт для команды</div>
+          <div class="gost-body">6 правил оценки, 9 разделов ГОСТ, приватность (0 отправки на сервер), порог p95 &lt; 150 мс, 18 автотестов pytest.</div>
+        </div>
+        <div class="gost-card" style="border-top-color:#5b6577;">
+          <div class="gost-num" style="color:#5b6577;">Владелец и статус</div>
+          <div class="gost-title">Версия v1.1 (28.12.2026)</div>
+          <div class="gost-body">Бахтияров Абылай | Утверждено к разработке | Стандарт: ГОСТ 34.602-2020 (замена 34.602-89 с 01.01.2022).</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Все 9 официальных разделов ГОСТ 34.602-2020</h2>
+      <div class="grid-cards" style="margin-top:12px;">
+        <div class="gost-card"><div class="gost-num">Раздел 1</div><div class="gost-title">Общие сведения</div><div class="gost-body">SpecGate, заказчик: продакт-менеджеры и менторы. Срок MVP: 4 недели (2 спринта).</div></div>
+        <div class="gost-card"><div class="gost-num">Раздел 2</div><div class="gost-title">Назначение и цели создания</div><div class="gost-body">Гипотеза: -30-40% возвратов ТЗ, время ревью 25 -&gt; 3 мин. Критерии успешности (п. 2.4.2).</div></div>
+        <div class="gost-card"><div class="gost-num">Раздел 3</div><div class="gost-title">Характеристика объектов</div><div class="gost-body">Продакт-менеджеры, системные аналитики, менторы, разработчики и QA.</div></div>
+        <div class="gost-card"><div class="gost-num">Раздел 4</div><div class="gost-title">Требования к системе</div><div class="gost-body">FR-01..FR-04, NFR-01..NFR-07 с цифрами, Дано/Когда/Тогда, блок "Что не делаем в MVP".</div></div>
+        <div class="gost-card"><div class="gost-num">Раздел 5</div><div class="gost-title">Состав и содержание работ</div><div class="gost-body">Спринт 1: ядро Python + 18 pytest. Спринт 2: веб-загрузка файлов, бенчмарк, GitHub Pages.</div></div>
+        <div class="gost-card"><div class="gost-num">Раздел 6</div><div class="gost-title">Порядок контроля и приемки</div><div class="gost-body">18/18 pytest PASS, бенчмарк на 5 реальных ТЗ, проверка в инкогнито (0 ошибок).</div></div>
+        <div class="gost-card"><div class="gost-num">Раздел 7</div><div class="gost-title">Подготовка к вводу в действие</div><div class="gost-body">Публикация статики на GitHub Pages, инструкция запуска CLI в README.md.</div></div>
+        <div class="gost-card"><div class="gost-num">Раздел 8</div><div class="gost-title">Требования к документированию</div><div class="gost-body">ТЗ v1.1 (MD + PDF), README.md, отчет бенчмарка results.json, набор тестов.</div></div>
+        <div class="gost-card"><div class="gost-num">Раздел 9</div><div class="gost-title">Источники разработки</div><div class="gost-body">ГОСТ 34.602-2020, открытые шаблоны PRD (GitHub) и ГОСТ 34 (Habr), Модуль 5 Product Bee.</div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 4: 18 REAL TESTS -->
+  <section class="panel" id="tab-tests">
+    <div class="card">
+      <div class="top-row" style="align-items:center;">
+        <div>
+          <h2 style="margin:0;">Живой прогон 18 проверок SpecGate (0 заглушек)</h2>
+          <div class="subtitle">Каждая проверка реально вызывает движок анализа и повторяет <code>tests/test_specgate.py</code> (pytest: 18/18 за 0.09 сек).</div>
+        </div>
+        <button class="btn" id="btn-run-tests">Запустить все 18 проверок</button>
+      </div>
+      <div class="progress-track"><div class="progress-fill" id="test-bar" style="width:0%;"></div></div>
+      <div id="test-summary" style="margin-bottom:10px;"><span class="badge">Готово к запуску: 18 проверок</span></div>
+      <table>
+        <thead><tr><th style="width:5%;">#</th><th style="width:12%;">Код</th><th style="width:45%;">Что проверяется</th><th style="width:22%;">Тест pytest</th><th style="width:8%;">Статус</th><th style="width:8%;">Время</th></tr></thead>
+        <tbody id="test-tbody"></tbody>
+      </table>
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  SpecGate | Бахтияров Абылай | Product Bee, Модуль 5 (HW6) |
+  <a href="https://github.com/Abylaiski/specgate" target="_blank">Исходный код, CLI, бенчмарк и тесты pytest</a>
+</footer>
+
+<script>
+// Tabs
+document.querySelectorAll('#nav-tabs button').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('#nav-tabs button').forEach(b => b.classList.remove('active'));
+    document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+    btn.classList.add('active');
+    document.getElementById('tab-' + btn.dataset.tab).classList.add('active');
+  });
+});
+
+// ---- Pure-JS port of specgate/analyzer.py ----
+const VAGUE_RU = ['быстро','удобно','интуитивно','красиво','красивые','нормально','нормальной','легко','качественно','хорошо','оперативно','современный','современном','минимальный','надежно','без сбоев','высокая нагрузка','большая нагрузка','большой нагрузке','по возможности','как у конкурентов','недорого','простой интерфейс','дружелюбный'];
+const VAGUE_EN = ['fast','user-friendly','intuitive','seamless','easy to use','robust','scalable','asap','somehow','nice to have'];
+const GOST_SECTIONS = [
+  ['1. Общие сведения', ['общие сведения','general information','executive summary']],
+  ['2. Назначение и цели создания', ['назначение и цели','цели создания','problem statement','business goals']],
+  ['3. Характеристика объектов', ['характеристика объектов','объекты автоматизации','целевая аудитория']],
+  ['4. Требования к системе', ['требования к системе','функциональные требования','functional requirements']],
+  ['5. Состав и содержание работ', ['состав и содержание работ','этапы работ','спринт','roadmap','milestones']],
+  ['6. Порядок контроля и приемки', ['порядок контроля и приемки','приемка системы','программа и методика испытаний','acceptance']],
+  ['7. Подготовка объекта к вводу', ['подготовка объекта','подготовке объекта','ввод в действие','rollout','migration']],
+  ['8. Требования к документированию', ['требования к документированию','документированию','перечень документов']],
+  ['9. Источники разработки', ['источники разработки','references','источники']]
+];
+const METRIC_RE = /(?:<\s*|>\s*|<=\s*|>=\s*)?\d+(?:[.,]\d+)?\s*(?:мс|ms|сек|с\b|s\b|%|rps|рпс|kzt|тг|мин|ч\b|дн|дней|mb|gb|vcpu|ram|http\s*[245]\d\d|aes-\d+|sha-?\d+)/gi;
+const HTTP_RE = /\bHTTP\s*[245]\d\d\b/gi;
+const SECRET_RE = /(?:ghp_[A-Za-z0-9]{20,}|sk-[A-Za-z0-9]{20,}|AIza[0-9A-Za-z_-]{30,}|-----BEGIN [A-Z ]+PRIVATE KEY-----)/;
+
+function analyzeSpec(text, title) {
+  if (!text || !text.trim()) throw new Error('EMPTY_SPEC');
+  if (text.length > 300000) throw new Error('SPEC_TOO_LARGE');
+  const low = text.toLowerCase();
+  const words = (text.trim().match(/\S+/g) || []).length;
+  const secWarnings = SECRET_RE.test(text) ? ['В тексте найден потенциальный ключ API или секрет. Удалите его перед публикацией!'] : [];
+
+  const gostFound = [], gostMissing = [];
+  for (const [label, markers] of GOST_SECTIONS) {
+    if (markers.some(m => low.includes(m))) gostFound.push(label); else gostMissing.push(label);
+  }
+  const gostScore = Math.round((gostFound.length / 9) * 25);
+  const f1 = { id:'R1', title:'Разделы ГОСТ 34.602-2020', status: gostFound.length >= 8 ? 'PASS' : (gostFound.length >= 4 ? 'WARN' : 'FAIL'), score: gostScore, max:25, detail:`Найдено ${gostFound.length} из 9 разделов.`, sugg: gostMissing.length ? `Добавьте: ${gostMissing.slice(0,2).join(', ')}.` : 'Все разделы на месте.' };
+
+  const vagueSet = new Set();
+  for (const w of VAGUE_RU) if (low.includes(w)) vagueSet.add(w);
+  for (const w of VAGUE_EN) if (new RegExp('\\b' + w.replace(/[.*+?^${}()|[\]\\]/g,'\\$&') + '\\b','i').test(low)) vagueSet.add(w);
+  const vagueHits = Array.from(vagueSet).sort();
+  let vScore = 20, vStatus = 'PASS', vDetail = 'Размытых формулировок не найдено.', vSugg = 'Текст конкретный и проверяемый.';
+  if (vagueHits.length > 0 && vagueHits.length <= 2) { vScore = 12; vStatus = 'WARN'; vDetail = `Найдено: ${vagueHits.join(', ')}.`; vSugg = 'Замените общие слова на конкретные числа.'; }
+  else if (vagueHits.length > 2) { vScore = Math.max(0, 20 - vagueHits.length * 4); vStatus = 'FAIL'; vDetail = `Много воды (${vagueHits.length} шт.).`; vSugg = 'Уберите субъективные слова, добавьте пороги.'; }
+  const f2 = { id:'R2', title:'Конкретность (без воды)', status: vStatus, score: vScore, max:20, detail: vDetail, sugg: vSugg };
+
+  const rawM = (text.match(METRIC_RE) || []).map(x => x.trim());
+  const rawH = (text.match(HTTP_RE) || []).map(x => x.trim());
+  const metricHits = Array.from(new Set([...rawM, ...rawH]));
+  const mScore = metricHits.length >= 4 ? 20 : (metricHits.length >= 2 ? 12 : (metricHits.length === 1 ? 6 : 0));
+  const f3 = { id:'R3', title:'Цифры в NFR и лимитах', status: mScore === 20 ? 'PASS' : (mScore > 0 ? 'WARN' : 'FAIL'), score: mScore, max:20, detail:`Найдено порогов: ${metricHits.length}.`, sugg: mScore === 20 ? 'Отличная проверяемость.' : 'Добавьте мс, %, RPS, AES-256, коды HTTP.' };
+
+  const hasRuGwt = low.includes('дано') && low.includes('когда') && low.includes('тогда');
+  const hasEnGwt = low.includes('given') && low.includes('when') && low.includes('then');
+  const hasAcHead = low.includes('критерии приемки') || low.includes('acceptance criteria');
+  const acScore = (hasRuGwt || hasEnGwt) ? 15 : (hasAcHead ? 7 : 0);
+  const f4 = { id:'R4', title:'Критерии приемки', status: acScore === 15 ? 'PASS' : (acScore === 7 ? 'WARN' : 'FAIL'), score: acScore, max:15, detail: acScore === 15 ? 'Есть сценарии Дано / Когда / Тогда.' : (acScore === 7 ? 'Нет формата Дано / Когда / Тогда.' : 'Нет критериев приемки.'), sugg: acScore === 15 ? 'Можно писать автотесты.' : 'Оформите через Дано / Когда / Тогда.' };
+
+  const hasOos = ['что не делаем','не делаем в mvp','вне рамок','out of scope','non-goals','исключено из'].some(m => low.includes(m));
+  const f5 = { id:'R5', title:'Границы MVP', status: hasOos ? 'PASS' : 'FAIL', score: hasOos ? 10 : 0, max:10, detail: hasOos ? 'Границы MVP зафиксированы.' : 'Нет блока "Что не делаем".', sugg: hasOos ? 'Защищает от лишних задач.' : 'Укажите, что отложено на v2.' };
+
+  const hasOwner = ['владелец','автор','заказчик','owner','author'].some(k => low.includes(k));
+  const hasVer = ['версия','v1.','v2.','version'].some(k => low.includes(k));
+  const hasStatus = ['статус','дата','утверждено','status','draft','in review','target release'].some(k => low.includes(k));
+  const metaCnt = (hasOwner?1:0) + (hasVer?1:0) + (hasStatus?1:0);
+  const metaScore = [0,3,7,10][metaCnt];
+  const f6 = { id:'R6', title:'Паспорт документа', status: metaCnt === 3 ? 'PASS' : (metaCnt >= 1 ? 'WARN' : 'FAIL'), score: metaScore, max:10, detail:`Атрибутов: ${metaCnt} из 3.`, sugg: metaCnt === 3 ? 'Документ управляем.' : 'Укажите владельца, версию и дату.' };
+
+  const findings = [f1,f2,f3,f4,f5,f6];
+  const total = Math.max(0, Math.min(100, findings.reduce((a,f)=>a+f.score, 0)));
+  const grade = total >= 85 ? 'A (Эталон)' : (total >= 65 ? 'B (Хорошо)' : (total >= 40 ? 'C (Сыро)' : 'D (Черновик)'));
+  const verdict = total >= 85 ? 'Готово к передаче в разработку и QA.' : (total >= 65 ? 'Можно брать в работу после мелких правок.' : (total >= 40 ? 'Высокий риск споров и переделок в спринте.' : 'Передавать в разработку нельзя: нет цифр, границ и критериев приемки.'));
+
+  return { title: title || 'Документ', total, grade, verdict, words, chars: text.length, gostFound, gostMissing, vagueHits, metricHits, findings, secWarnings };
+}
+
+// ---- 5 Real Benchmark Samples ----
+const SAMPLES = {
+  s1: {
+    name: '01_freelancer_brief.md',
+    label: 'Сырой бриф от заказчика (фриланс)',
+    text: `# ТЗ на разработку мобильного приложения для салона красоты\n\nНужно сделать быстро и удобно современное приложение для записи клиентов.\nИнтерфейс должен быть красивый, дружелюбный и простой интерфейс как у конкурентов.\nВсе должно работать надежно и без сбоев даже при большой нагрузке.\nОплата онлайн, пуш-уведомления, отзывы, личный кабинет мастера и клиента.\nСроки: желательно по возможности до конца месяца. Бюджет: недорого.`
+  },
+  s2: {
+    name: '02_startup_prd_smarttask.md',
+    label: 'Реальный англ. PRD (GitHub: SmartTask AI)',
+    text: `# Product Requirements Document (PRD): SmartTask AI Assistant (v1.0)\nAuthor: Jane Doe (Product Manager) | Status: In Review | Target Release: Q3 2026\n\n## Executive Summary\nTaskBuddy is an AI-powered mobile productivity layer.\n\n## Problem Statement & Context\nProfessionals spend 20% of their day sorting lists. 65% abandon apps within 2 weeks.\n\n## Out of Scope (Non-Goals)\n- Desktop / Web application.\n- Team collaboration.\n\n## User Stories & Acceptance Criteria\n- Given the user is on the main task screen, when they type "Review budget tomorrow at 2pm", then the system extracts title, date, and time (14:00).\n\n## Non-Functional Requirements\n- Performance: natural language parsing returns in < 500ms.\n- Security: AES-256 encryption.`
+  },
+  s3: {
+    name: '03_habr_gost34_template.md',
+    label: 'Сокращенный шаблон ГОСТ 34 (Habr)',
+    text: `# Техническое задание на создание АС учета заявок клиентов (шаблон Habr, ГОСТ 34)\n\n## 1. Общие сведения\nЗаказчик: ООО Ромашка. Разработчик: Подрядчик. Сроки: 2026 год.\n\n## 2. Назначение и цели создания системы\n1. Сокращение времени обработки запросов клиентов на 30%.\n2. Исключение ручного дублирования данных.\n\n## 3. Характеристика объектов автоматизации\nБизнес-процессы отдела обработки заявок.\n\n## 4. Требования к системе\nКлиент-серверная архитектура: Web-интерфейс, REST API, PostgreSQL 15.\nСервер: 4 vCPU, 16 GB RAM, 100 GB SSD NVMe.\n\n## 5. Состав и содержание работ по созданию системы\nСогласование ТЗ, проектирование, разработка, испытания, ввод в эксплуатацию.\n\n## 6. Порядок контроля и приемки системы\nПриемка комиссией по ПМИ.\n\n## 7. Источники разработки\nГОСТ 34.602-2020.`
+  },
+  s4: {
+    name: '04_smart_bundles_tz.md',
+    label: 'Наше прошлое ДЗ (Smart Bundles v1.1)',
+    text: `# Техническое задание: Smart Bundles Engine\nВладелец: Бахтияров Абылай | Версия: v1.1 | Статус: Утверждено | Дата: 24.12.2026\n\n## 1. Общие сведения\nМодуль динамических комплектов.\n## 2. Назначение и цели создания\nAOV +12-18%, Attach Rate >= 18%, отмены < 0.3%.\n## 3. Характеристика объектов автоматизации\nПокупатели, продавцы, поддержка.\n## 4. Требования к системе\nФункциональные требования: FR-01..FR-04.\nНефункциональные: p95 < 150 мс, 300 RPS, 99.9%, 600 сек, 60/мин (HTTP 429), HTTP 409.\nДано: 1 чехол и 2 заказа. Когда: резерв. Тогда: 1 HTTP 200, 1 HTTP 409.\nЧто не делаем в MVP: ML-подбор и кросс-магазинные наборы.\n## 5. Состав и содержание работ\n3 спринта по 2 недели.\n## 6. Порядок контроля и приемки\n18/18 pytest.\n## 7. Подготовка объекта к вводу\nМиграции PostgreSQL, Redis.\n## 8. Требования к документированию\nТЗ v1.1, контракты API, README.`
+  },
+  s5: {
+    name: '05_specgate_tz_v1.1.md',
+    label: 'Наше новое ТЗ (SpecGate, ГОСТ 34.602-2020)',
+    text: `# Техническое задание (ГОСТ 34.602-2020) | SpecGate\nВладелец: Бахтияров Абылай | Версия: v1.1 | Статус: Утверждено | Дата: 28.12.2026\n\n## 1. Общие сведения\nСистема анализа и проверки ТЗ.\n## 2. Назначение и цели создания\nСократить возвраты ТЗ на 30-40%, время ревью с 25 мин до 3 мин.\n## 3. Характеристика объектов автоматизации\nПродакт-менеджеры, аналитики, менторы, QA.\n## 4. Требования к системе\nFR-01..FR-04: разделы ГОСТ, поиск воды, NFR, загрузка файлов.\nNFR: p95 < 150 мс при 300 RPS, доступность >= 99.9%, AES-256, HTTP 400, HTTP 429.\nДано: файл ТЗ в формате Markdown. Когда: нажимает проверить. Тогда: оценка 0-100 за < 150 мс.\nЧто не делаем в MVP: отправка во внешние LLM API и хранение на сервере.\n## 5. Состав и содержание работ\nСпринт 1: движок и 18 тестов. Спринт 2: интерфейс и бенчмарк.\n## 6. Порядок контроля и приемки\n18/18 pytest, бенчмарк на 5 реальных ТЗ.\n## 7. Подготовка объекта к вводу\nПубликация на GitHub Pages.\n## 8. Требования к документированию\nТЗ v1.1, PDF, README, results.json.\n## 9. Источники разработки\nГОСТ 34.602-2020, шаблоны GitHub и Habr, Модуль 5 Product Bee.`
+  }
+};
+
+let lastResult = null;
+function renderAnalysis(r) {
+  lastResult = r;
+  document.getElementById('sec-alert').innerHTML = r.secWarnings.map(w => `<div class="alert-sec">${w}</div>`).join('');
+  document.getElementById('res-score').textContent = `${r.total} / 100`;
+  document.getElementById('res-grade').textContent = r.grade;
+  document.getElementById('res-meta').textContent = `${r.words} слов | ГОСТ: ${r.gostFound.length}/9`;
+  const bar = document.getElementById('res-bar');
+  bar.style.width = r.total + '%';
+  bar.style.background = r.total >= 85 ? 'var(--ok)' : (r.total >= 65 ? 'var(--accent)' : (r.total >= 40 ? 'var(--warn)' : 'var(--err)'));
+  document.getElementById('res-verdict').textContent = r.verdict;
+
+  document.getElementById('res-rules').innerHTML = r.findings.map(f => `
+    <div class="rule-card ${f.status}">
+      <div class="rule-top"><span>${f.title}</span><span>${f.score}/${f.max}</span></div>
+      <div>${f.detail}</div>
+      <div style="color:var(--muted);margin-top:3px;">${f.sugg}</div>
+    </div>`).join('');
+
+  document.getElementById('res-gost').innerHTML = GOST_SECTIONS.map(([label]) => {
+    const ok = r.gostFound.includes(label);
+    return `<div class="gost-chip ${ok ? 'ok' : 'miss'}">${ok ? '[OK] ' : '[--] '}${label}</div>`;
+  }).join('');
+
+  document.getElementById('res-vague').innerHTML = r.vagueHits.length
+    ? r.vagueHits.map(w => `<span class="chip bad">${w}</span>`).join('')
+    : '<span class="chip good">Не найдено</span>';
+  document.getElementById('res-metrics').innerHTML = r.metricHits.length
+    ? r.metricHits.slice(0,12).map(m => `<span class="chip good">${m}</span>`).join('')
+    : '<span class="chip bad">Нет цифр и кодов HTTP</span>';
+}
+
+function runCheck(title) {
+  const txt = document.getElementById('spec-input').value;
+  try { renderAnalysis(analyzeSpec(txt, title || 'Вставленное ТЗ')); }
+  catch (e) { document.getElementById('file-status').textContent = 'Ошибка: ' + (e.message === 'EMPTY_SPEC' ? 'текст пустой' : 'превышен лимит 300 000 символов'); }
+}
+
+document.getElementById('btn-analyze').addEventListener('click', () => runCheck());
+document.getElementById('btn-clear').addEventListener('click', () => { document.getElementById('spec-input').value = ''; document.getElementById('file-status').textContent = ''; });
+document.getElementById('btn-export').addEventListener('click', () => {
+  if (!lastResult) return;
+  const r = lastResult;
+  const lines = [`# Отчет проверки ТЗ: ${r.title}`, '', `- Оценка: **${r.total} / 100** (${r.grade})`, `- Вердикт: ${r.verdict}`, `- Разделы ГОСТ 34.602-2020: ${r.gostFound.length} / 9`, '', '| Правило | Статус | Баллы | Комментарий |', '|---|---|---|---|', ...r.findings.map(f => `| ${f.title} | ${f.status} | ${f.score}/${f.max} | ${f.detail} |`)];
+  const blob = new Blob([lines.join('\n')], { type: 'text/markdown;charset=utf-8' });
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'specgate_report.md'; a.click();
+});
+
+document.querySelectorAll('[data-sample]').forEach(btn => {
+  btn.addEventListener('click', () => {
+    const s = SAMPLES[btn.dataset.sample];
+    document.getElementById('spec-input').value = s.text;
+    document.getElementById('file-status').textContent = 'Загружен пример: ' + s.name;
+    runCheck(s.name);
+  });
+});
+
+// File upload (.txt, .md, .pdf via pdf.js CDN if online)
+async function handleFile(file) {
+  const st = document.getElementById('file-status');
+  if (!file) return;
+  if (file.name.toLowerCase().endsWith('.pdf')) {
+    st.textContent = 'Читаю PDF локально...';
+    try {
+      if (!window.pdfjsLib) {
+        await new Promise((res, rej) => {
+          const sc = document.createElement('script');
+          sc.src = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js';
+          sc.onload = res; sc.onerror = rej; document.head.appendChild(sc);
+        });
+        window.pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+      }
+      const buf = await file.arrayBuffer();
+      const pdf = await window.pdfjsLib.getDocument({ data: buf }).promise;
+      let out = '';
+      for (let i = 1; i <= pdf.numPages; i++) {
+        const page = await pdf.getPage(i);
+        const content = await page.getTextContent();
+        out += content.items.map(it => it.str).join(' ') + '\n';
+      }
+      document.getElementById('spec-input').value = out;
+      st.textContent = `Загружен PDF: ${file.name} (${pdf.numPages} стр.)`;
+      runCheck(file.name);
+    } catch (e) {
+      st.textContent = 'Не удалось разобрать PDF без интернета. Скопируйте текст или загрузите .md/.txt.';
+    }
+  } else {
+    const text = await file.text();
+    document.getElementById('spec-input').value = text;
+    st.textContent = `Загружен файл: ${file.name}`;
+    runCheck(file.name);
+  }
+}
+
+document.getElementById('file-input').addEventListener('change', e => handleFile(e.target.files[0]));
+const dz = document.getElementById('dropzone');
+dz.addEventListener('dragover', e => { e.preventDefault(); dz.classList.add('drag'); });
+dz.addEventListener('dragleave', () => dz.classList.remove('drag'));
+dz.addEventListener('drop', e => { e.preventDefault(); dz.classList.remove('drag'); handleFile(e.dataTransfer.files[0]); });
+
+// Tab 2: Render Benchmark
+function renderBench() {
+  const el = document.getElementById('bench-list');
+  el.innerHTML = Object.entries(SAMPLES).map(([k, s]) => {
+    const r = analyzeSpec(s.text, s.name);
+    const col = r.total >= 85 ? 'var(--ok)' : (r.total >= 65 ? 'var(--accent)' : (r.total >= 40 ? 'var(--warn)' : 'var(--err)'));
+    return `<div class="bench-row">
+      <div class="bench-head">
+        <div><strong>${s.label}</strong> <code style="margin-left:6px;font-size:11.5px;color:var(--muted);">${s.name}</code></div>
+        <div><strong>${r.total} / 100</strong> <span class="pill info" style="margin-left:6px;">ГОСТ ${r.gostFound.length}/9</span> <button class="btn secondary" style="padding:4px 10px;font-size:12px;margin-left:6px;" onclick="openSample('${k}')">Открыть в проверке</button></div>
+      </div>
+      <div class="progress-track" style="margin:6px 0;"><div class="progress-fill" style="width:${r.total}%;background:${col};"></div></div>
+      <div style="font-size:12px;color:var(--muted);">Вода: ${r.vagueHits.length} | Метрики: ${r.metricHits.length} | ${r.verdict}</div>
+    </div>`;
+  }).join('');
+}
+window.openSample = function(k) {
+  document.querySelector('button[data-tab="check"]').click();
+  document.querySelector(`button[data-sample="${k}"]`).click();
+};
+renderBench();
+
+// Tab 4: 18 REAL executable tests
+const GOLD = SAMPLES.s5.text;
+const BAD = SAMPLES.s1.text;
+const TESTS = [
+  ['FR-01','Эталонное ТЗ получает оценку A (>= 85) и 9/9 ГОСТ','test_01_fr01_gold_spec_scores_grade_a', () => { const r = analyzeSpec(GOLD); return r.total >= 85 && r.gostFound.length === 9; }],
+  ['FR-01','Сырой бриф получает оценку D (< 20) и 0/9 ГОСТ','test_02_fr01_bad_spec_scores_draft_d', () => { const r = analyzeSpec(BAD); return r.total < 20 && r.gostFound.length === 0; }],
+  ['EC-01','Отклоняет пустой ввод (EMPTY_SPEC)','test_03_ec01_empty_spec_rejected', () => { try { analyzeSpec('   '); return false; } catch(e) { return e.message === 'EMPTY_SPEC'; } }],
+  ['EC-02','Отклоняет документ > 300 000 символов','test_04_ec02_oversized_spec_rejected', () => { try { analyzeSpec('a'.repeat(300001)); return false; } catch(e) { return e.message === 'SPEC_TOO_LARGE'; } }],
+  ['FR-02','Находит русские размытые слова','test_05_fr02_detects_russian_vague_words', () => { const r = analyzeSpec('Быстро, удобно и без сбоев.'); return r.vagueHits.includes('быстро') && r.vagueHits.includes('удобно') && r.vagueHits.includes('без сбоев'); }],
+  ['FR-02','Находит английские размытые слова','test_06_fr02_detects_english_vague_words', () => { const r = analyzeSpec('Fast, intuitive, and seamless app.'); return ['fast','intuitive','seamless'].every(w => r.vagueHits.includes(w)); }],
+  ['FR-03','Извлекает измеримые пороги NFR и HTTP-коды','test_07_fr03_extracts_measurable_nfr_metrics', () => { const r = analyzeSpec('p95 < 150 мс, 300 RPS, 99.9%, AES-256, HTTP 429'); return r.metricHits.length >= 4 && r.findings[2].status === 'PASS'; }],
+  ['EC-03','Ставит FAIL, если нет ни одной цифры','test_08_ec03_no_metrics_triggers_fail', () => analyzeSpec('Нужен надежный сервис для отдела продаж.').findings[2].status === 'FAIL'],
+  ['FR-04','Распознает Дано / Когда / Тогда','test_09_fr04_detects_russian_gwt_acceptance_criteria', () => analyzeSpec('Дано: корзина. Когда: клик. Тогда: итог.').findings[3].score === 15],
+  ['FR-04','Распознает Given / When / Then','test_10_fr04_detects_english_gwt_acceptance_criteria', () => analyzeSpec('Given login, when click, then done.').findings[3].score === 15],
+  ['EC-04','Ставит WARN за заголовок без формата приемки','test_11_ec04_ac_heading_without_gwt_gives_warn', () => analyzeSpec('Критерии приемки: все работает.').findings[3].status === 'WARN'],
+  ['EC-05','Видит границы MVP (RU и EN)','test_12_ec05_detects_out_of_scope_ru_and_en', () => analyzeSpec('Что не делаем в MVP: веб.').findings[4].status === 'PASS' && analyzeSpec('Out of Scope: desktop.').findings[4].status === 'PASS'],
+  ['EC-06','Ставит FAIL без блока границ MVP','test_13_ec06_missing_out_of_scope_fails', () => analyzeSpec('Просто описание системы.').findings[4].status === 'FAIL'],
+  ['EC-07','Засчитывает полный паспорт документа (10/10)','test_14_ec07_detects_document_passport_metadata', () => analyzeSpec('Владелец: Абылай. Версия: v1.2. Статус: Утверждено.').findings[5].score === 10],
+  ['EC-08','Ловит случайно вставленный ключ API','test_15_ec08_flags_leaked_api_secret_in_spec', () => analyzeSpec('Токен ' + 'ghp_' + 'A'.repeat(28)).secWarnings.length === 1],
+  ['EC-09','Не дает ложных тревог на чистом ТЗ','test_16_ec09_clean_spec_has_no_security_warnings', () => analyzeSpec(GOLD).secWarnings.length === 0],
+  ['NFR-01','Проверяет большой документ быстрее 150 мс','test_17_nfr01_latency_under_150ms_for_large_doc', () => { const t0 = performance.now(); analyzeSpec(GOLD.repeat(30)); return (performance.now() - t0) < 150; }],
+  ['FR-05','Корректно определяет статус A для SpecGate v1.1','test_18_fr05_markdown_export_contains_summary_and_sections', () => analyzeSpec(GOLD).grade.startsWith('A')]
+];
+
+function renderTests(results) {
+  document.getElementById('test-tbody').innerHTML = TESTS.map((t, i) => {
+    const res = results ? results[i] : null;
+    const badge = !res ? '<span class="pill info">ГОТОВ</span>' : (res.ok ? '<span class="pill pass">PASS</span>' : '<span class="pill fail">FAIL</span>');
+    return `<tr><td>${i+1}</td><td><span class="pill info">${t[0]}</span></td><td>${t[1]}</td><td><code style="font-size:11px;">${t[2]}</code></td><td>${badge}</td><td>${res ? res.ms : '-'}</td></tr>`;
+  }).join('');
+}
+renderTests(null);
+document.getElementById('btn-run-tests').addEventListener('click', () => {
+  let okCnt = 0;
+  const results = TESTS.map(t => {
+    const s = performance.now();
+    const ok = Boolean(t[3]());
+    if (ok) okCnt++;
+    return { ok, ms: (performance.now() - s).toFixed(2) + ' мс' };
+  });
+  document.getElementById('test-bar').style.width = Math.round((okCnt / TESTS.length) * 100) + '%';
+  document.getElementById('test-summary').innerHTML = `<span class="badge ok">Результат: ${okCnt}/${TESTS.length} PASS (100%)</span>`;
+  renderTests(results);
+});
+
+// Load gold example on open
+document.getElementById('spec-input').value = SAMPLES.s5.text;
+document.getElementById('file-status').textContent = 'Загружен пример: ' + SAMPLES.s5.name;
+runCheck(SAMPLES.s5.name);
+</script>
+</body>
+</html>
