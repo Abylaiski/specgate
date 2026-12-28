@@ -123,7 +123,7 @@
     <nav class="tabs" id="nav-tabs">
       <button class="active" data-tab="check">1. Проверить ТЗ</button>
       <button data-tab="bench">2. Бенчмарк (5 реальных ТЗ)</button>
-      <button data-tab="tz">3. ТЗ самого SpecGate (ГОСТ 34)</button>
+      <button data-tab="tz">3. ТЗ: ГОСТ 34 + BABOK v3</button>
       <button data-tab="tests">4. Автотесты (18/18)</button>
     </nav>
   </div>
@@ -238,8 +238,22 @@
         <div class="gost-card"><div class="gost-num">Раздел 6</div><div class="gost-title">Порядок контроля и приемки</div><div class="gost-body">18/18 pytest PASS, бенчмарк на 5 реальных ТЗ, проверка в инкогнито (0 ошибок).</div></div>
         <div class="gost-card"><div class="gost-num">Раздел 7</div><div class="gost-title">Подготовка к вводу в действие</div><div class="gost-body">Публикация статики на GitHub Pages, инструкция запуска CLI в README.md.</div></div>
         <div class="gost-card"><div class="gost-num">Раздел 8</div><div class="gost-title">Требования к документированию</div><div class="gost-body">ТЗ v1.1 (MD + PDF), README.md, отчет бенчмарка results.json, набор тестов.</div></div>
-        <div class="gost-card"><div class="gost-num">Раздел 9</div><div class="gost-title">Источники разработки</div><div class="gost-body">ГОСТ 34.602-2020, открытые шаблоны PRD (GitHub) и ГОСТ 34 (Habr), Модуль 5 Product Bee.</div></div>
+        <div class="gost-card"><div class="gost-num">Раздел 9</div><div class="gost-title">Источники разработки</div><div class="gost-body">ГОСТ 34.602-2020, BABOK v3, открытые шаблоны PRD (GitHub) и ГОСТ 34 (Habr), Модуль 5 Product Bee.</div></div>
       </div>
+    </div>
+
+    <div class="card">
+      <h2>Классификация требований по BABOK v3 (связка с ГОСТ 34.602-2020)</h2>
+      <table style="margin-top:10px;">
+        <thead><tr><th style="width:24%;">Класс BABOK v3</th><th style="width:22%;">Суть</th><th style="width:32%;">В проекте SpecGate</th><th style="width:22%;">Раздел ГОСТ 34.602-2020</th></tr></thead>
+        <tbody>
+          <tr><td><strong>Business</strong></td><td>Зачем нужен продукт</td><td>-30-40% возвратов ТЗ, ревью 25 -&gt; 3 мин</td><td>Раздел 2 (Цели)</td></tr>
+          <tr><td><strong>Stakeholder</strong></td><td>Потребности ролей</td><td>PM, менторы, разработчики и QA</td><td>Раздел 3 (Объекты)</td></tr>
+          <tr><td><strong>Solution (FR)</strong></td><td>Что делает система</td><td>FR-01..FR-04 (ГОСТ, вода, NFR, экспорт)</td><td>Раздел 4 (Функции)</td></tr>
+          <tr><td><strong>Solution (NFR)</strong></td><td>Как хорошо работает</td><td>NFR-01..NFR-07 (p95 &lt; 150 мс, 0 отправки)</td><td>Раздел 4 (Качество)</td></tr>
+          <tr><td><strong>Transition</strong></td><td>Условия запуска</td><td>README, GitHub Pages, бенчмарк, 18/18 pytest</td><td>Разделы 6, 7, 8</td></tr>
+        </tbody>
+      </table>
     </div>
   </section>
 
