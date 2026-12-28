@@ -243,17 +243,19 @@
     </div>
 
     <div class="card">
-      <h2>Классификация требований по BABOK v3 (связка с ГОСТ 34.602-2020)</h2>
+      <h2>Классификация требований по BABOK v3 (ГОСТ 34.602-2020 + ISO 25010:2023 + IEEE 29148)</h2>
+      <div class="subtitle" style="margin-bottom:8px;">По IIBA BABOK v3 требование (<em>потребность</em>) отделено от дизайна (<em>решения</em>). Переходные требования (<em>Transition</em>) строго временные - после запуска снимаются.</div>
       <table style="margin-top:10px;">
-        <thead><tr><th style="width:24%;">Класс BABOK v3</th><th style="width:22%;">Суть</th><th style="width:32%;">В проекте SpecGate</th><th style="width:22%;">Раздел ГОСТ 34.602-2020</th></tr></thead>
+        <thead><tr><th style="width:20%;">Класс BABOK v3</th><th style="width:24%;">Определение IIBA</th><th style="width:36%;">В проекте SpecGate</th><th style="width:20%;">ГОСТ 34.602-2020</th></tr></thead>
         <tbody>
-          <tr><td><strong>Business</strong></td><td>Зачем нужен продукт</td><td>-30-40% возвратов ТЗ, ревью 25 -&gt; 3 мин</td><td>Раздел 2 (Цели)</td></tr>
-          <tr><td><strong>Stakeholder</strong></td><td>Потребности ролей</td><td>PM, менторы, разработчики и QA</td><td>Раздел 3 (Объекты)</td></tr>
-          <tr><td><strong>Solution (FR)</strong></td><td>Что делает система</td><td>FR-01..FR-04 (ГОСТ, вода, NFR, экспорт)</td><td>Раздел 4 (Функции)</td></tr>
-          <tr><td><strong>Solution (NFR)</strong></td><td>Как хорошо работает</td><td>NFR-01..NFR-07 (p95 &lt; 150 мс, 0 отправки)</td><td>Раздел 4 (Качество)</td></tr>
-          <tr><td><strong>Transition</strong></td><td>Условия запуска</td><td>README, GitHub Pages, бенчмарк, 18/18 pytest</td><td>Разделы 6, 7, 8</td></tr>
+          <tr><td><strong>Business</strong></td><td>Зачем инициировано изменение и как оценим успех</td><td>Гипотеза: -30-40% возвратов ТЗ, ревью 25 -&gt; 3 мин</td><td>Раздел 2 (Цели)</td></tr>
+          <tr><td><strong>Stakeholder</strong></td><td>Потребности групп ролей (связь между бизнесом и решением)</td><td>PM: проверить черновик за 1 клик; ментор: увидеть пропуски ГОСТ; QA: получить четкие пороги</td><td>Разделы 3 и 4</td></tr>
+          <tr><td><strong>Solution (FR)</strong></td><td>Возможности и поведение решения</td><td>FR-01..FR-04 (ГОСТ, поиск воды, NFR, загрузка и экспорт)</td><td>Раздел 4 (Функции)</td></tr>
+          <tr><td><strong>Solution (NFR)</strong></td><td>Измеримые атрибуты качества и ограничения архитектуры</td><td>NFR-01..NFR-07 по <strong>ISO/IEC 25010:2023</strong> (Performance, Reliability, Security, Interaction Capability, Safety и др.)</td><td>Раздел 4 (Качество)</td></tr>
+          <tr><td><strong>Transition</strong></td><td><strong>Временные</strong> условия перехода (не нужны после запуска)</td><td>Калибровка на 5 контрольных ТЗ, инструктаж менторов, 1 неделя параллельно с ручным ревью</td><td>Раздел 7 (Ввод)</td></tr>
         </tbody>
       </table>
+      <div style="font-size:12px;color:var(--muted);margin-top:8px;"><strong>Нормативная база:</strong> ГОСТ 34.602-2020 (замена 34.602-89 с 01.01.2022), BABOK v3 (гл. 2 и 5), <strong>ISO/IEC/IEEE 29148:2018</strong> (замена IEEE 830-1998: правила формулировок без двусмысленности), <strong>ISO/IEC 25010:2023</strong> (9 характеристик качества ПО, включая новую <em>Safety</em>).</div>
     </div>
   </section>
 
